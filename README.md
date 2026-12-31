@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-server-inventory/releases/latest) · [Report a bug](https://github.com/vegacom98/vega-server-inventory/issues/new?template=bug.md)
 
-[По-русски](README.ru.md) · [Sample input](examples/a.json) · [MIT](LICENSE)
+[По-русски](README.ru.md) · [Interactive demo](https://vega-open-tools.hazyfirefly16384.chatgpt.site/?lang=en#server) · [Sample input](examples/a.json) · [MIT](LICENSE)
 
 Compare Steam builds on shared PCs using snapshots from [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory). This standalone version of the VegaServer comparison logic produces a text table, JSON or a self-contained HTML page. No database or running server is required.
 

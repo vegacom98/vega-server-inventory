@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-server-inventory/releases/latest) · [Сообщить об ошибке](https://github.com/vegacom98/vega-server-inventory/issues/new?template=bug.md)
 
-[English](README.md) · [Пример](examples/a.json) · [MIT](LICENSE)
+[English](README.md) · [Демо в браузере](https://vega-open-tools.hazyfirefly16384.chatgpt.site/?lang=ru#server) · [Пример](examples/a.json) · [MIT](LICENSE)
 
 Сводит данные [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory) в таблицу по игровым ПК. Самостоятельная версия логики VegaServer создаёт текстовый отчёт, JSON или автономную HTML-страницу. Сервер и база данных для запуска не нужны.
 
