@@ -1,0 +1,19 @@
+{
+  "schema": "vega.inventory/1",
+  "station": "desk-a",
+  "observedAt": "2026-12-01T09:53:00Z",
+  "unavailableLibraries": 0,
+  "games": {
+    "101": {
+      "status": "installed",
+      "build": "402"
+    },
+    "202": {
+      "status": "missing"
+    },
+    "303": {
+      "status": "unknown",
+      "reason": "unverified"
+    }
+  }
+}
