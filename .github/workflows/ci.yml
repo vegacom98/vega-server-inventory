@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # 27 minutes after midnight UTC, daily.
+    - cron: '27 0 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -32,8 +35,23 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.runtime }}
-      - name: Run regression tests
-        run: node --test test.js
+      - name: Run regressions and generated cases
+        shell: bash
+        env:
+          VEGA_SEED: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          echo "Replay with VEGA_SEED=$VEGA_SEED" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Replay with VEGA_SEED=$VEGA_SEED" > vega-check.log
+          node --test test.js 2>&1 | tee -a vega-check.log
+      - name: Attach a diagnostic log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: failure-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: vega-check.log
+          if-no-files-found: ignore
+          retention-days: 14
 
   package:
     needs: test

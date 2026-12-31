@@ -85,3 +85,44 @@ test('empty folder fails and an existing report is preserved', t => {
   assert.equal(runCli(['--folder', 'examples', '--format', 'html', '--output', output]).status, 2);
   assert.equal(fs.readFileSync(output, 'utf8'), 'keep');
 });
+
+test('reject calendar rollover with any UTC offset', () => {
+  for (const date of ['2026-02-30T12:30:25Z', '2025-02-29T21:00:00+05:00',
+    '2026-04-31T12:00:00Z', '2026-10-12T24:00:00Z']) {
+    assert.throws(() => createReport([{ ...a, observedAt: date }], now));
+  }
+  assert.doesNotThrow(() => createReport([a], '2028-02-29T00:00:00Z'));
+});
+test('task list groups actionable cells and omits healthy installs', () => {
+  const result = runCli(['--folder', 'examples', '--format', 'tasks']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /desk-b\tcompare_build\t101\t399\t402/);
+  assert.match(result.stdout, /desk-b\tcheck_update\t202/);
+  assert.doesNotMatch(result.stdout, /desk-a\t\w+\t101/);
+});
+test('a stale snapshot generates one task for the station', () => {
+  const tasks = formats.tasks(createReport([a], now, 3));
+  assert.equal(tasks.split('\n').length, 2);
+  assert.match(tasks, /desk-a\trescan/);
+});
+test('empty scans still flag inaccessible libraries', () => {
+  const tasks = formats.tasks(createReport([{...a, games:{}, unavailableLibraries:2}], now));
+  assert.match(tasks, /desk-a\tcheck_libraries/);
+});
+test('generated fleets of 45, 100 and 500 stations preserve all counts', () => {
+  const seed = Number(process.env.VEGA_SEED || 42);
+  let state = seed >>> 0;
+  const next = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0);
+  for (const size of [45, 100, 500]) {
+    const docs = Array.from({length:size}, (_,i) => ({...a, station:'pc-' + i,
+      games: Object.fromEntries(Array.from({length:40}, (_,j) =>
+        [String(j+1), { status:'installed', build:String(1000 + next() % 100) }]))}));
+    const output = createReport(docs, now);
+    assert.equal(output.counts.installed + output.counts.behind, size*40, 'seed='+seed);
+    for (const row of output.rows) {
+      const latest = Math.max(...docs.map(d => Number(d.games[row.app].build)));
+      assert.equal(row.reference, String(latest), 'seed='+seed);
+    }
+    assert.equal(formats.tasks(output).split('\n').length, 1 + output.counts.behind, 'seed='+seed);
+  }
+});

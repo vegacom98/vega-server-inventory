@@ -6,6 +6,14 @@
 
 Compare Steam builds on shared PCs using snapshots from [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory). This standalone version of the VegaServer comparison logic produces a text table, JSON or a self-contained HTML page. No database or running server is required.
 
+## Generate a station checklist
+
+`--format tasks` prints a tab-separated checklist grouped by station. Healthy cells are omitted. Each stale station gets a single rescan task. The parser now rejects impossible calendar dates instead of rolling them into the following month. The generated test covers 45, 100 and 500 synthetic stations with 40 games each.
+
+```sh
+node report.js --folder examples --format tasks --at 2026-12-01T10:00:00Z
+```
+
 ## Compare a folder of snapshots and export to a spreadsheet
 
 Use `--folder` to read the JSON files in a single directory. Keep one current file per PC and put reports outside this directory. The CSV export includes a UTF-8 BOM, quoted fields and CRLF rows. Import build columns as text to preserve long identifiers in spreadsheet applications. The built-in report highlights PCs that need attention.
@@ -66,3 +74,7 @@ For a bug report, include the runtime version, the expected result and a small s
 ## Related open-source tools
 
 [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory) · [AutoPilotVPN Selector](https://github.com/vegacom98/autopilotvpn-selector) · [Vega Network Monitor](https://github.com/vegacom98/vega-network-monitor) · [VQS Release Check](https://github.com/vegacom98/vqs-release-check)
+
+## Replaying CI checks
+
+GitHub Actions runs the regression suite and generated scenarios on Linux and Windows on pull requests, pushes to main and daily at 00:27 UTC. Set `VEGA_SEED` to the run ID in the job summary to reproduce a generated case with the same runtime. Failed test logs are retained for 14 days. The scheduled job has read-only access and never publishes a release.

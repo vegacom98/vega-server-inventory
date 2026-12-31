@@ -9,6 +9,13 @@ function time(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(ms)) {
     throw Error('Expected a timestamp with an explicit time zone');
   }
+  // Date.parse can silently turn February 30 into a day in March.
+  const [year, month, day, hour] = value.slice(0, 13).split(/[-T]/).map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month] || hour > 23) {
+    throw Error('Invalid calendar day or hour');
+  }
   return ms;
 }
 
@@ -79,6 +86,28 @@ function createReport(snapshots, at = new Date().toISOString(), maxAge = 60) {
   };
 }
 
+// Keep each station in a single group. A stale snapshot needs one rescan,
+// regardless of how many applications appeared in that snapshot.
+function formatTasks(report) {
+  const lines = ['Station\tAction\tAppID\tBuild\tReference'];
+  const actions = { update: 'check_update', behind: 'compare_build',
+    missing: 'check_installation', unknown: 'verify' };
+  const emit = (...fields) => lines.push(fields.join('\t'));
+  report.stations.forEach((s, i) => {
+    if (s.stale) {
+      emit(s.id, 'rescan', '-', '-', '-');
+      return;
+    }
+    if (s.unavailableLibraries) emit(s.id, 'check_libraries', '-', '-', '-');
+    for (const row of report.rows) {
+      const cell = row.cells[i];
+      const task = actions[cell.state];
+      if (task) emit(s.id, task, row.app, cell.build ?? '-', row.reference ?? '-');
+    }
+  });
+  return lines.join('\n');
+}
+
 function formatText(report) {
   const lines = ['AppID\tReference\tStation\tState\tBuild'];
   for (const row of report.rows) {
@@ -140,5 +169,5 @@ function formatHtml(report) {
 }
 
 module.exports = { createReport, compareGameVersions, formats: {
-  text: formatText, html: formatHtml, csv: formatCsv, json: report => JSON.stringify(report, null, 2),
+  tasks: formatTasks, text: formatText, html: formatHtml, csv: formatCsv, json: report => JSON.stringify(report, null, 2),
 } };

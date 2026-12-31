@@ -9,7 +9,7 @@ const help = [
   'Usage: node report.js [options] snapshot.json [more.json ...]',
   '  --at <ISO timestamp>      Reference time, defaults to now',
   '  --max-age <minutes>       Staleness threshold, defaults to 60',
-  '  --format text|json|html|csv  Output format, defaults to text',
+  '  --format text|json|html|csv|tasks  Use tasks for an actionable TSV checklist',
   '  --folder <directory>     Include regular JSON snapshots in this folder',
   '  --output <filename>       Create a new report instead of writing to stdout',
 ].join('\n');
