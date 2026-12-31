@@ -1,6 +1,7 @@
 'use strict';
 // A database-free adaptation of VegaServer's game version matrix.
 const fs = require('node:fs');
+const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { createReport, formats } = require('./matrix');
 
@@ -8,7 +9,8 @@ const help = [
   'Usage: node report.js [options] snapshot.json [more.json ...]',
   '  --at <ISO timestamp>      Reference time, defaults to now',
   '  --max-age <minutes>       Staleness threshold, defaults to 60',
-  '  --format text|json|html   Output format, defaults to text',
+  '  --format text|json|html|csv  Output format, defaults to text',
+  '  --folder <directory>     Include regular JSON snapshots in this folder',
   '  --output <filename>       Create a new report instead of writing to stdout',
 ].join('\n');
 
@@ -19,10 +21,17 @@ function main(args) {
       'max-age': { type: 'string', default: '60' },
       format: { type: 'string', default: 'text' },
       output: { type: 'string' },
+      folder: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) return console.log(help);
+  if (values.folder !== undefined) {
+    const files = fs.readdirSync(values.folder, { withFileTypes: true })
+      .filter(f => f.isFile() && /\.json$/i.test(f.name)).map(f => f.name).sort();
+    if (!files.length) throw Error('Folder has no JSON snapshots');
+    for (const name of files) positionals.push(path.join(values.folder, name));
+  }
   if (!Object.hasOwn(formats, values.format) || !positionals.length) throw Error(help);
   const docs = positionals.map(file => {
     const stat = fs.statSync(file);
@@ -30,7 +39,7 @@ function main(args) {
     return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
   });
   const result = createReport(docs, values.at, Number(values['max-age']));
-  const text = formats[values.format](result) + '\n';
+  const text = formats[values.format](result) + (values.format === 'csv' ? '\r\n' : '\n');
   if (values.output) fs.writeFileSync(values.output, text, { flag: 'wx' });
   else process.stdout.write(text);
 }

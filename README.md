@@ -1,8 +1,22 @@
 # VegaServer Inventory
 
+[![CI](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-server-inventory/releases/latest) · [Report a bug](https://github.com/vegacom98/vega-server-inventory/issues/new?template=bug.md)
+
 [По-русски](README.ru.md) · [Sample input](examples/a.json) · [MIT](LICENSE)
 
 Compare Steam builds on shared PCs using snapshots from [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory). This standalone version of the VegaServer comparison logic produces a text table, JSON or a self-contained HTML page. No database or running server is required.
+
+## Compare a folder of snapshots and export to a spreadsheet
+
+Use `--folder` to read the JSON files in a single directory. Keep one current file per PC and put reports outside this directory. The CSV export includes a UTF-8 BOM, quoted fields and CRLF rows. Import build columns as text to preserve long identifiers in spreadsheet applications. The built-in report highlights PCs that need attention.
+
+```sh
+node report.js --at 2026-12-01T10:00:00Z --folder examples --format csv --output games.csv
+```
+
+### Windows x64
+
+Extract the `-windows-x64.zip` package from [Releases](https://github.com/vegacom98/vega-server-inventory/releases/latest) and double-click `Run demo.cmd`. Drop a folder of snapshots onto `Open report.cmd` to open a local HTML report in your default browser. Use `vega-report.exe --help` for all options. The unsigned portable build needs neither admin rights nor an installed runtime.
 
 ## Try the example
 

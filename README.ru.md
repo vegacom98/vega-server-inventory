@@ -1,8 +1,22 @@
 # VegaServer Inventory
 
+[![CI](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/vegacom98/vega-server-inventory/actions/workflows/ci.yml) · [Windows x64](https://github.com/vegacom98/vega-server-inventory/releases/latest) · [Сообщить об ошибке](https://github.com/vegacom98/vega-server-inventory/issues/new?template=bug.md)
+
 [English](README.md) · [Пример](examples/a.json) · [MIT](LICENSE)
 
 Сводит данные [VegaClient Inventory](https://github.com/vegacom98/vega-client-inventory) в таблицу по игровым ПК. Самостоятельная версия логики VegaServer создаёт текстовый отчёт, JSON или автономную HTML-страницу. Сервер и база данных для запуска не нужны.
+
+## Отчёт по папке и выгрузка в таблицу
+
+Параметр `--folder` читает файлы JSON из одной папки без подпапок. Храните там один актуальный снимок на ПК, отчёты сохраняйте отдельно. В CSV используются кодировка UTF-8 с BOM, кавычки и переносы строк Windows. Импортируйте номера сборок как текст, чтобы сохранить длинные значения.
+
+```sh
+node report.js --at 2026-12-01T10:00:00Z --folder examples --format csv --output games.csv
+```
+
+### Windows x64
+
+В разделе [Releases](https://github.com/vegacom98/vega-server-inventory/releases/latest) скачайте архив с окончанием `-windows-x64.zip`. Распакуйте и дважды нажмите `Run demo.cmd`. Перетащите папку с данными на `Open report.cmd`. Отчёт HTML откроется в браузере. В архиве есть `vega-report.exe`. Установка интерпретатора и права администратора не нужны. Сборка без цифровой подписи.
 
 ## Быстрый старт
 

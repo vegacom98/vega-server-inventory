@@ -95,6 +95,20 @@ function html(value) {
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
+function formatCsv(report) {
+  const data = [['AppID', 'Reference', 'Station', 'State', 'Build', 'ObservedAt', 'UnavailableLibraries']];
+  const stations = new Map(report.stations.map(s => [s.id, s]));
+  for (const row of report.rows) {
+    for (const cell of row.cells) {
+      const source = stations.get(cell.station);
+      data.push([row.app, row.reference, cell.station, cell.state, cell.build, source.observedAt, source.unavailableLibraries]);
+    }
+  }
+  // Only validated identifiers, counts, states and timestamps reach the export.
+  return '\uFEFF' + data.map(row => row.map(value =>
+    '"' + String(value ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
+}
+
 function formatHtml(report) {
   const headings = report.stations.map(s => '<th scope="col">' + html(s.id) +
     (s.unavailableLibraries ? '<small>incomplete</small>' : '') + '</th>').join('');
@@ -110,7 +124,9 @@ function formatHtml(report) {
     'body{font:16px/1.5 system-ui;background:#f4f6fb;color:#192338;margin:5vw auto;width:90vw;max-width:1220px}' +
     'h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:.3em 0;letter-spacing:-.04em}p,small{color:#4d5971}' +
     'header{font-weight:750;color:#5843a5;letter-spacing:.1em}div{overflow:auto;border-radius:12px;background:white;margin:20px 0}' +
-    'table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}td,th{padding:1em;text-align:left;border-bottom:1px solid #e6e9f1}' +
+    'table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}td,th{padding:1em;text-align:left;border-bottom:1px solid #e6e9f1}' +
+    'div{max-height:70vh}th:first-child{position:sticky;left:0;background:#f8f9fd}thead th{position:sticky;top:0;background:#242d45;z-index:1}' +
+    'thead th:first-child{background:#242d45;z-index:2}tbody tr:hover td{background:#f8f9fd}' +
     'thead{background:#242d45;color:white}thead small{color:#ffda8b}small{display:block;margin:.2rem .4rem}span{font-size:.88rem;' +
     'background:#eceffa;color:#34405b;border-radius:6px;display:inline-block;margin:.15em;padding:.2em .6em}' +
     '.installed{color:#0a5941;background:#d6f4e5}.update,.behind{color:#893a07;background:#ffecd5}' +
@@ -124,5 +140,5 @@ function formatHtml(report) {
 }
 
 module.exports = { createReport, compareGameVersions, formats: {
-  text: formatText, html: formatHtml, json: report => JSON.stringify(report, null, 2),
+  text: formatText, html: formatHtml, csv: formatCsv, json: report => JSON.stringify(report, null, 2),
 } };

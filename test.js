@@ -47,3 +47,41 @@ test('all output formats are offline and omit untrusted auxiliary fields', () =>
   assert.match(formats.html(r), /<table>/);
   assert.doesNotMatch(formats.html(r), /<script|https?:|hidden/);
 });
+
+test('CSV contains one row per cell and preserves build strings', () => {
+  const csv = formats.csv(createReport([b, a], now));
+  assert.equal(csv.codePointAt(0), 0xFEFF);
+  const rows = csv.split('\r\n');
+  assert.equal(rows.length, 7);
+  assert.match(rows[2], /^"101","402","desk-b","behind","399",/);
+  assert.match(rows[3], /^"202","","desk-a","missing","",/);
+});
+
+test('reject spreadsheet formula aliases before exporting', () => {
+  for (const value of ['=X', '+X', '@X', '-1', '\t=1']) {
+    assert.throws(() => createReport([{ ...a, station: value }], now));
+  }
+});
+
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+function runCli(args) {
+  return spawnSync(process.execPath, ['report.js', '--at', now, ...args], { encoding: 'utf8', cwd: __dirname });
+}
+
+test('folder input matches explicit files', () => {
+  const fromDir = runCli(['--folder', 'examples', '--format', 'csv']);
+  assert.equal(fromDir.status, 0, fromDir.stderr);
+  assert.equal(fromDir.stdout, runCli(['examples/a.json', 'examples/b.json', '--format', 'csv']).stdout);
+  assert.match(fromDir.stdout, /\r\n$/);
+});
+
+test('empty folder fails and an existing report is preserved', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'test folder '));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const output = path.join(dir, 'report.html');
+  assert.equal(runCli(['--folder', dir]).status, 2);
+  fs.writeFileSync(output, 'keep');
+  assert.equal(runCli(['--folder', 'examples', '--format', 'html', '--output', output]).status, 2);
+  assert.equal(fs.readFileSync(output, 'utf8'), 'keep');
+});
